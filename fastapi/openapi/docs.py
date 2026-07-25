@@ -133,6 +133,18 @@ def get_swagger_ui_html(
             """
         ),
     ] = None,
+    swagger_ui_dark_mode: Annotated[
+        bool,
+        Doc(
+            """
+            Enable a dark mode toggle button for Swagger UI.
+
+            When enabled, adds a button that lets users switch between light
+            and dark themes. The preference is remembered using local storage,
+            and defaults to the user's OS color scheme preference.
+            """
+        ),
+    ] = False,
 ) -> HTMLResponse:
     """
     Generate and return the HTML  that loads Swagger UI for the interactive
@@ -186,7 +198,46 @@ def get_swagger_ui_html(
         ui.initOAuth({_html_safe_json(jsonable_encoder(init_oauth))})
         """
 
-    html += """
+    if swagger_ui_dark_mode:
+        html += """
+    </script>
+    <script>
+    (function() {
+      const saved = localStorage.getItem('swagger-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark-mode');
+      }
+      window.addEventListener('DOMContentLoaded', () => {
+        const bulbOff = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>';
+        const bulbOn = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>';
+        const btn = document.createElement('button');
+        btn.setAttribute('aria-label', 'Toggle dark mode');
+        btn.style.cssText = 'position:fixed;top:12px;right:16px;z-index:9999;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,0.15);background:#fff;color:#3b4151;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.15);';
+        const isDark = () => document.documentElement.classList.contains('dark-mode');
+        const render = () => {
+          const dark = isDark();
+          btn.innerHTML = dark ? bulbOn : bulbOff;
+          btn.style.background = dark ? '#2b2b2b' : '#fff';
+          btn.style.color = dark ? '#facc15' : '#3b4151';
+          btn.style.borderColor = dark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.15)';
+          btn.setAttribute('aria-pressed', String(dark));
+        };
+        render();
+        btn.onclick = () => {
+          const nowDark = document.documentElement.classList.toggle('dark-mode');
+          localStorage.setItem('swagger-theme', nowDark ? 'dark' : 'light');
+          render();
+        };
+        document.body.appendChild(btn);
+      });
+    })();
+    </script>
+    </body>
+    </html>
+    """
+    else:
+        html += """
     </script>
     </body>
     </html>

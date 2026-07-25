@@ -762,6 +762,14 @@ class FastAPI(Starlette):
                 """
             ),
         ] = None,
+        swagger_ui_dark_mode: Annotated[
+            bool,
+            Doc(
+                """
+                Enable a dark mode toggle for the Swagger UI docs at `/docs`.
+                """
+            ),
+        ] = False,
         generate_unique_id_function: Annotated[
             Callable[[routing.APIRoute], str],
             Doc(
@@ -886,6 +894,7 @@ class FastAPI(Starlette):
         self.swagger_ui_oauth2_redirect_url = swagger_ui_oauth2_redirect_url
         self.swagger_ui_init_oauth = swagger_ui_init_oauth
         self.swagger_ui_parameters = swagger_ui_parameters
+        self.swagger_ui_dark_mode = swagger_ui_dark_mode
         self.servers = servers or []
         self.separate_input_output_schemas = separate_input_output_schemas
         self.openapi_external_docs = openapi_external_docs
@@ -1132,6 +1141,7 @@ class FastAPI(Starlette):
                     oauth2_redirect_url=oauth2_redirect_url,
                     init_oauth=self.swagger_ui_init_oauth,
                     swagger_ui_parameters=self.swagger_ui_parameters,
+                    swagger_ui_dark_mode=self.swagger_ui_dark_mode,
                 )
 
             self.add_route(self.docs_url, swagger_ui_html, include_in_schema=False)

@@ -68,3 +68,15 @@ presets: [
 These are **JavaScript** objects, not strings, so you can't pass them from Python code directly.
 
 If you need to use JavaScript-only configurations like those, you can use one of the methods above. Override the whole Swagger UI *path operation* and manually write any JavaScript you need.
+
+## Enable Dark Mode { #enable-dark-mode }
+
+You can enable a built-in dark mode toggle for Swagger UI:
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI(swagger_ui_dark_mode=True)
+```
+
+This adds a toggle button to `/docs` that switches between light and dark themes, remembering the user's choice.

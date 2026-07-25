@@ -65,3 +65,18 @@ def test_google_fonts_in_generated_redoc():
         get_redoc_html(openapi_url="/docs", title="title", with_google_fonts=False).body
     ).decode()
     assert "fonts.googleapis.com" not in body_without_google_fonts
+
+
+def test_swagger_ui_dark_mode_enabled():
+    html = get_swagger_ui_html(
+        openapi_url="/openapi.json", title="title", swagger_ui_dark_mode=True
+    )
+    body_content = bytes(html.body).decode()
+    assert "dark-mode" in body_content
+    assert "swagger-theme" in body_content
+
+
+def test_swagger_ui_dark_mode_disabled_by_default():
+    html = get_swagger_ui_html(openapi_url="/openapi.json", title="title")
+    body_content = bytes(html.body).decode()
+    assert "dark-mode" not in body_content
